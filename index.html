@@ -84,6 +84,28 @@ svg text{fill:var(--mut);font-size:10px}
 .prow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}.msg{font-size:.85rem;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.side{transition:none}}
 </style>
+<style id="verre">
+:root:root:root{--c1:#6d4aff;--c2:#d23bd0;--fond:#07050f;--bg:var(--fond);--soft:rgba(255,255,255,.1);--ink:#fff;--mut:#c9c1ea;--line:rgba(255,255,255,.3);--acc:var(--c1);--acch:var(--c1);--onacc:#fff;--g:linear-gradient(90deg,var(--c1),var(--c2))}
+html{background:var(--fond)}
+body{background:radial-gradient(circle at 100% 0,var(--c2),transparent 45%),radial-gradient(circle at 0 60%,var(--c1),transparent 45%),var(--fond) !important;background-attachment:fixed !important}
+body::after{content:"";position:fixed;inset:0;background:rgba(5,3,12,.35);z-index:-1;pointer-events:none}
+.card,.pc,.sum,.faq details,.promo,.trust,.strip,.tag2,.chip,.pill,.tools input,.tools select,.in,.pay label{background-color:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card,.pc,.sum,.promo,.faq details{border-radius:22px;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 14px 30px -18px #000}
+.btn:not(.ol),.pill.on,.side button.on,.add{background:linear-gradient(90deg,var(--c1),var(--c2)) !important;color:#fff !important;box-shadow:inset 0 2px 6px rgba(255,255,255,.45),0 0 20px -6px var(--c2)}
+.btn{border-radius:99px}
+.dr,#mnav,.side{background:rgba(17,13,34,.95) !important;backdrop-filter:blur(16px)}
+header,.nav{background:rgba(17,13,34,.7) !important;backdrop-filter:blur(14px)}
+.gr{background:linear-gradient(90deg,var(--c2),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+select option{background:#1a1433;color:#fff}
+input[type=color]{width:100%;height:46px;padding:4px}
+input[type=range]{width:100%;accent-color:var(--c2)}
+.top{background:rgba(17,13,34,.75) !important;backdrop-filter:blur(14px)}
+.tag2{color:#fff}
+svg [fill^="url"]{filter:none}
+svg stop:first-child{stop-color:var(--c2)}
+svg stop:last-child{stop-color:var(--c1)}
+.live i,.side b .dot,.logo .dot{background:var(--c2) !important}
+</style>
 </head>
 <body>
 <div class="lg" id="login" hidden><div class="lgc">
@@ -153,7 +175,7 @@ svg text{fill:var(--mut);font-size:10px}
 
 <script>
 /* ===== À PERSONNALISER : collez ici le lien de votre Apps Script (se termine par /exec) ===== */
-const API="https://script.google.com/macros/s/AKfycbwEsUoRCXpg0ZdeqUyTytrMYlxj2Ujo-c7xkz1o7QYx0dtrgHVRx0AO5GePp2olQcLu/exec";
+const API="https://script.google.com/macros/s/AKfycbyNB62oIo0RGlLdPgU-10akCso2iZ63dINyYagfuKeqBQnoaWAz3e2Aj8iwWqDw_hcqLA/exec";
 const STAT=["Nouvelle","Payée","Livrée","Annulée"];
 const $=s=>document.querySelector(s);
 const F=n=>Math.round(n).toLocaleString("fr-FR")+" FCFA";
@@ -346,8 +368,22 @@ document.addEventListener("click",async e=>{
 });
 
 /* ===== RÉGLAGES ===== */
+function violet(S){const m={"#2f7bff":"#6d4aff","#4fd1ff":"#d23bd0","#0f2350":"#07050f"};["couleur1","couleur2","couleur_fond"].forEach(k=>{if(m[S[k]])S[k]=m[S[k]]});return S}
+function applyTheme(S){
+  violet(S);
+  const R=document.documentElement,ok=v=>/^#[0-9a-f]{6}$/i.test(v||"");
+  if(ok(S.couleur1))R.style.setProperty("--c1",S.couleur1);
+  if(ok(S.couleur2))R.style.setProperty("--c2",S.couleur2);
+  if(ok(S.couleur_fond)){let c=[1,3,5].map(i=>parseInt(S.couleur_fond.slice(i,i+2),16));
+    const l=.299*c[0]+.587*c[1]+.114*c[2];if(l>110)c=c.map(x=>Math.round(x*110/l));
+    R.style.setProperty("--fond","rgb("+c.join(",")+")")}
+  const n=+S.luminosite;R.style.filter=n&&n!==100?"brightness("+Math.min(140,Math.max(70,n))+"%)":"";
+}
+$("#sform").addEventListener("input",()=>{const S={};document.querySelectorAll("[data-s]").forEach(x=>S[x.dataset.s]=x.value);applyTheme(S)});
+if(API)fetch(API+"?action=settings_public&t="+Date.now()).then(r=>r.json()).then(r=>{if(r.ok&&r.settings)applyTheme(r.settings)}).catch(()=>{});
 const SETG=[
- ["Identité et contact",[["nom","Nom de la boutique"],["whatsapp","Numéro WhatsApp (avec l’indicatif, ex : 22870204411)"]]],
+ ["Identité et contact",[["nom","Nom de la boutique"],["whatsapp","Numéro WhatsApp (avec l’indicatif, ex : 22870947698)"]]],
+ ["Couleurs et luminosité",[["couleur1","Couleur principale","color"],["couleur2","Deuxième couleur","color"],["couleur_fond","Couleur du fond","color"],["luminosite","Luminosité : moins clair ↔ très clair","range"]]],
  ["Livraison",[["seuil_livraison","Livraison gratuite à partir de (FCFA)"],["frais_livraison","Frais de livraison sinon (FCFA)"]]],
  ["Moyens de paiement",[["paiement_tmoney","TMoney","oui_non"],["paiement_flooz","Flooz","oui_non"],["paiement_cash","Cash à la livraison","oui_non"]]],
  ["Bandeau du haut",[["bandeau","Texte du bandeau","long"]]],
@@ -362,6 +398,8 @@ let SET={},SETDEF={};
 function setField(k,t,ty){
   const v=SET[k]==null?"":SET[k];
   if(ty==="oui_non")return `<div class="fl"><label>${esc(t)}</label><select class="in" data-s="${k}"><option value="oui"${v!=="non"?" selected":""}>Activé</option><option value="non"${v==="non"?" selected":""}>Désactivé</option></select></div>`;
+  if(ty==="color")return `<div class="fl full"><label>${esc(t)}</label><input type="color" class="in" data-s="${k}" value="${esc(v||"#6d4aff")}"></div>`;
+  if(ty==="range")return `<div class="fl full"><label>${esc(t)}</label><input type="range" min="70" max="140" step="5" data-s="${k}" value="${esc(v||"100")}"></div>`;
   if(ty==="long")return `<div class="fl full"><label>${esc(t)}</label><textarea class="in" data-s="${k}">${esc(v)}</textarea></div>`;
   return `<div class="fl${/titre|texte|nom|whatsapp/.test(k)?" full":""}"><label>${esc(t)}</label><input class="in" data-s="${k}" value="${esc(v)}"${/seuil|frais|whatsapp/.test(k)?' inputmode="numeric"':""}></div>`}
 function drawSettings(){
@@ -369,8 +407,8 @@ function drawSettings(){
 async function loadSettings(){
   $("#sst").textContent="Chargement…";
   try{
-    if(demo){SET={nom:"Maison Rumix",whatsapp:"22870204411",seuil_livraison:"30000",frais_livraison:"1500"}}
-    else{const r=await call({action:"settings_get"});if(!r.ok)throw 0;SET=r.settings;SETDEF=r.defaults||{}}
+    if(demo){SET={couleur1:"#6d4aff",couleur2:"#d23bd0",couleur_fond:"#07050f",luminosite:"100",nom:"Maison Rumix",whatsapp:"22870947698",seuil_livraison:"30000",frais_livraison:"1500"}}
+    else{const r=await call({action:"settings_get"});if(!r.ok)throw 0;SET=violet(r.settings);SETDEF=r.defaults||{}}
     $("#sst").textContent="";drawSettings();
   }catch(e){$("#sst").textContent="Impossible de charger les réglages. Vérifiez que le script Google est à jour (nouvelle version déployée)."}
 }
